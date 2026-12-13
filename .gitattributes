@@ -1,0 +1,6 @@
+*.cmd -text
+*.ps1 -text
+*.txt -text
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

@@ -1,0 +1,11 @@
+*.exe
+*.bak
+*.dll
+*.tmp
+*.tmp.previous
+*.sav
+*.db
+*.pak
+*.ucas
+*.utoc
+*.zip

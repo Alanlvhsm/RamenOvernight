@@ -1,0 +1,35 @@
+﻿熟麵過夜 MOD 1.0
+Japanese Ramen Simulator  |  Steam Build 26941433  |  Windows 64 位元
+
+效果
+收店換日時，若拉麵碗裡有遊戲認定的熟麵，就算放在冰箱外，也會跳過原本整碗清空的判定。
+不需要先加湯或完成整道拉麵。只有湯或配料的碗、煮麵機內的麵及其他食物仍按原規則處理。
+這個 MOD 不會救回已消失的食物，也不會阻止客人用餐、手動倒掉或其他清理機制。
+
+安裝
+1. 如使用 ZIP，請先解壓縮整份檔案，讓四個程式檔留在同一個資料夾。
+2. 完全關閉遊戲，等 Steam 更新完成。雙擊 Install.cmd，看到安裝完成和驗證通過後再開遊戲。
+3. 從 Steam 正常啟動。需要確認狀態時，可雙擊 Status.cmd，這項操作只會讀取檔案。
+
+建議首次在單人遊戲試用
+把一碗已加熟麵的拉麵放在一般工作檯上，旁邊放一碗只有湯的拉麵作對照。
+結束營業、睡到隔天，確認熟麵仍在，只有湯的碗照原規則清空。
+已完成離線判定測試及遊戲副本安裝、還原驗證。尚未在遊戲中實測換日、讀檔或多人連線。
+
+還原
+關閉遊戲後雙擊 Restore.cmd。還原時會比對原版 SHA-256，成功後仍保留備份。
+即使原版備份遺失，只要主程式完全符合本 MOD 的版本，工具仍可逆向還原。
+還原只影響之後的遊戲行為，不會回溯存檔。
+
+版本與備份
+程式只支援下列位置的指定版本，修改前會驗證整個主程式。工具不會讀寫存檔。
+D:\SteamLibrary\steamapps\common\Japanese Ramen Simulator\RealRamenSimulator\Binaries\Win64
+主程式  RealRamenSimulator-Win64-Shipping.exe
+備份檔  RealRamenSimulator-Win64-Shipping.exe.RamenOvernight.26941433.bak
+初次安裝請預留約 450 MB 空間，安裝後備份約佔 201 MiB。
+若 Steam 更新或驗證遊戲檔案，MOD 可能被覆蓋。遇到版本不符請停止使用，切勿將舊備份覆蓋到新版。
+若需修復遊戲，可以使用 Steam 內容中的「已安裝檔案」→「驗證遊戲檔案的完整性」。這可能還原其他修改。
+
+技術資訊
+本機差異修補，不含遊戲主程式。RamenOvernight.ps1 內含完整安裝、還原程式碼及版本雜湊。
+修改範圍為拉麵碗的 ShouldDiscardAtDayEnd 與相鄰對齊空間，沿用遊戲的 GetAddedBoiledNoodleItemId 判定。
