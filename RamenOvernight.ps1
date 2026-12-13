@@ -1,10 +1,10 @@
-﻿# Ramen Overnight 1.0 | Steam 4968640 | Build 26941433 | Windows x64
+﻿# Ramen Overnight 1.1 | Steam 4968640 | Build 26941433 | Windows x64
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)]
     [ValidateSet('Install','Restore','Status')]
     [string]$Action,
-    [string]$Bin = 'D:\SteamLibrary\steamapps\common\Japanese Ramen Simulator\RealRamenSimulator\Binaries\Win64'
+    [string]$Bin
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -31,10 +31,39 @@ function Confirm-RamenClosed {
         throw '請完全關閉遊戲後再試一次。'
     }
 }
+function Find-RamenExecutable([string]$Folder) {
+    $folderPath = $Folder.Trim()
+    if ($folderPath -match '^"(.+)"$' -or $folderPath -match "^'(.+)'$") {
+        $folderPath = $Matches[1]
+    }
+    if (-not [IO.Directory]::Exists($folderPath)) { return }
+    $binPath = 'RealRamenSimulator\Binaries\Win64'
+    $gamePath = "Japanese Ramen Simulator\$binPath"
+    $folders = @('', $binPath, 'Binaries\Win64', 'Win64', $gamePath, "common\$gamePath", "steamapps\common\$gamePath")
+    foreach ($suffix in $folders) {
+        $dir = [IO.Path]::Combine($folderPath, $suffix)
+        $file = [IO.Path]::Combine($dir, 'RealRamenSimulator-Win64-Shipping.exe')
+        if ([IO.File]::Exists($file)) { return [IO.Path]::GetFullPath($file) }
+    }
+}
 function Invoke-RamenChange {
-    $target = Join-Path $Bin 'RealRamenSimulator-Win64-Shipping.exe'
+    if ([string]::IsNullOrWhiteSpace($Bin)) {
+        Write-Host '在 Steam 遊戲庫右鍵點選遊戲，選擇「管理」→「瀏覽本機檔案」。'
+        Write-Host '複製檔案總管網址列的完整路徑並貼到下方。也可輸入 Steam 遊戲庫或 Win64 資料夾。'
+        do {
+            $folder = Read-Host '請輸入遊戲資料夾路徑（直接按 Enter 取消）'
+            if ([string]::IsNullOrWhiteSpace($folder)) {
+                Write-Host '已取消，沒有修改檔案。'
+                return
+            }
+            $target = Find-RamenExecutable $folder
+            if (!$target) { Write-Host '找不到遊戲主程式，請確認路徑後重新輸入。' -ForegroundColor Yellow }
+        } until ($target)
+    } else {
+        $target = Find-RamenExecutable $Bin
+        if (!$target) { throw '找不到指定的遊戲主程式，請確認遊戲位置。' }
+    }
     Write-Host "遊戲檔案  $target"
-    if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw '找不到指定的遊戲主程式，請確認遊戲位置。' }
     $item = Get-Item -LiteralPath $target
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '不支援連結檔案。' }
     $target = $item.FullName
@@ -72,7 +101,7 @@ function Invoke-RamenChange {
         $expected = $originalHash
         $replacement = $before
     }
-    $temp = "$target.$([guid]::NewGuid().ToString('N')).tmp"
+    $temp = [IO.Path]::Combine($item.DirectoryName, "Ramen-$([guid]::NewGuid().ToString('N')).tmp")
     $previous = "$temp.previous"
     $created = $false
     try {
@@ -113,12 +142,10 @@ function Invoke-RamenChange {
     }
 }
 try {
-    Write-Host '熟麵過夜 MOD 1.0   |   Japanese Ramen Simulator   |   Build 26941433' -ForegroundColor Cyan
+    Write-Host '熟麵過夜 MOD 1.1   |   Japanese Ramen Simulator   |   Build 26941433' -ForegroundColor Cyan
     Invoke-RamenChange
     exit 0
 } catch {
     Write-Host ("操作失敗  " + $_.Exception.Message) -ForegroundColor Red
     exit 1
 }
-
-
